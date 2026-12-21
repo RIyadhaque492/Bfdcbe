@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.local
+*.sql
+!db/schema.sql
+.vercel
+
+jwt.txt
+*.zip
