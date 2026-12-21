@@ -1,6 +1,7 @@
 import { api, json } from '@/lib/http';
 import { withDb } from '@/lib/db';
-import { fiscalYearList, currentFY } from '@/lib/util';
+import { fiscalYearList } from '@/lib/util';
+import { defaultFY, fyCounts } from '@/lib/fy';
 import { VOUCHER_TYPES } from '@/lib/vouchers';
 import { canDelete, canUpdate } from '@/lib/auth';
 
@@ -19,6 +20,6 @@ export const GET = api(async (req, { user }) => withDb(async (run) => {
   const cats = await run(`SELECT id, name, default_useful_life, depreciation_method FROM asset_categories ORDER BY name`);
   return json({
     user: { id: user.id, name: user.name, email: user.email, type: user.type, canUpdate: canUpdate(user), canDelete: canDelete(user) },
-    voucherTypes: VOUCHER_TYPES, fiscalYears: fiscalYearList(2023), currentFY: currentFY(), heads, controls, subs, parties, chequeBooks: books, assetCategories: cats,
+    voucherTypes: VOUCHER_TYPES, fiscalYears: fiscalYearList(2023), currentFY: await defaultFY(run), fyCounts: await fyCounts(run), heads, controls, subs, parties, chequeBooks: books, assetCategories: cats,
   });
 }));

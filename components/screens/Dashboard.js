@@ -16,6 +16,10 @@ export default function Dashboard() {
     <Page title="BFDC Accounting Dashboard" sub={`Fiscal Year ${fy.replace('-20', '-')} (July - June) financial summary`}
       actions={<><FySelect value={fy} onChange={setFy} label="" /><Link className="btn" href="/vouchers/new">+ New Voucher Entry</Link></>}>
       <Err>{error}</Err><Loading on={loading && !d} />
+      {d && d.fiscalVoucherCount === 0 && Object.keys(meta?.fyCounts || {}).length > 0 && (() => {
+        const years = Object.keys(meta.fyCounts).sort(); const last = years[years.length - 1];
+        return <div className="err">No vouchers in fiscal year {fy}. Your data is in: {years.map((y) => `${y} (${meta.fyCounts[y].toLocaleString('en-IN')})`).join(', ')}. <button className="btn sm" onClick={() => setFy(last)}>Show {last}</button></div>;
+      })()}
       {d && (<>
         <div className="kpis">
           <Kpi label="FY Vouchers" value={int(d.fiscalVoucherCount)} />

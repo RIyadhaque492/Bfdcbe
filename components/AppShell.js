@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { NAV } from '@/components/nav';
 import { MetaCtx, HeadList } from '@/components/ui';
-import { call } from '@/lib/client';
+import { call, setDefaultFY } from '@/lib/client';
 
-export default function AppShell({ user, children }) {
+export default function AppShell({ user, defaultFY, children }) {
+  setDefaultFY(defaultFY); // before children render, so every screen opens on a fiscal year that has data
   const path = usePathname() || '/';
   const router = useRouter();
   const [meta, setMeta] = useState(null);

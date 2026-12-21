@@ -67,7 +67,7 @@ export function Select({ label, cls, options, blank, ...p }) {
 }
 export function FySelect({ value, onChange, label = 'Fiscal year' }) {
   const { meta } = useMeta();
-  return <Select label={label} cls="sm" value={value} onChange={(e) => onChange(e.target.value)} options={(meta?.fiscalYears || []).map((f) => ({ value: f.value, label: f.label }))} />;
+  return <Select label={label} cls="sm" value={value} onChange={(e) => onChange(e.target.value)} options={(meta?.fiscalYears || []).map((f) => ({ value: f.value, label: f.label + (meta?.fyCounts?.[f.value] ? ` (${meta.fyCounts[f.value].toLocaleString('en-IN')} vouchers)` : '') }))} />;
 }
 export function HeadInput({ value, onChange, label, cls, listId = 'heads-list', ...p }) {
   return <Field label={label} cls={cls}><input list={listId} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Type to search account…" autoComplete="off" {...p} /></Field>;

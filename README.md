@@ -72,3 +72,11 @@ components/     UI (shell, tables, forms, screens/*)
 lib/            db.js (Neon), auth.js, accounting.js (reports), vouchers.js (rules), resources.js (generic CRUD)
 db/schema.sql   PostgreSQL schema      scripts/  migrate / import-dump / set-password
 ```
+
+## 8. Troubleshooting: "I imported my data but I see nothing"
+1. Sign in as Super Admin and open **Administration → System Status**. It lists the number of rows in every table and the vouchers per fiscal year.
+   * Tables show `MISSING` → run `npm run db:migrate`.
+   * `vouchers` is 0 → the import has not been done: `npm run db:import -- yourdump.sql --truncate`.
+2. The Dashboard and reports open on the **fiscal year that has data**. If your newest voucher is older than today, pick the right year in the fiscal-year box (the box shows how many vouchers each year has).
+3. `Voucher Searching` shows vouchers of every year.
+4. The importer reads the **new** database structure (`vouchers`, `voucher_entries`). An export of the old structure (`voucher_entry`, `daily_data`, `daily_opening_balance`) is an older copy of the same data and is not needed — daily balances are calculated automatically.

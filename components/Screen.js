@@ -9,7 +9,7 @@ import Cheques from '@/components/screens/Cheques';
 import Advances from '@/components/screens/Advances';
 import FixedAssets from '@/components/screens/FixedAssets';
 import { BankStatements, BankStatementForm, BankStatementView } from '@/components/screens/BankRecon';
-import { YearEnd, PeriodLocking, Users, ActivityLogs, BatchImport, Profile } from '@/components/screens/Admin';
+import { YearEnd, PeriodLocking, Users, ActivityLogs, BatchImport, Profile, SystemStatus } from '@/components/screens/Admin';
 import { CONFIGS } from '@/components/resourceConfigs';
 import { Err } from '@/components/ui';
 
@@ -53,6 +53,7 @@ export default function Screen({ slug }) {
     case 'users': return <Users />;
     case 'activity-logs': return <ActivityLogs />;
     case 'profile': return <Profile />;
+    case 'status': return <SystemStatus />;
     default: return NOT_FOUND;
   }
 }

@@ -148,3 +148,28 @@ export function Profile() {
     </Page>
   );
 }
+
+
+// ------------------------------------------------------------ System status
+export function SystemStatus() {
+  const { data, error, loading, reload } = useApi('/api/status');
+  const get = (t) => data?.tables.find((x) => x.name === t)?.count;
+  const warns = [];
+  if (data) {
+    if (data.tables.some((t) => t.count === null)) warns.push('Some tables are missing. Run: npm run db:migrate');
+    if (get('vouchers') === 0 || get('ac_head') === 0) warns.push('The database has no accounting data yet. Run the import: npm run db:import -- yourdump.sql --truncate');
+    if (data.voucherRange.to && data.voucherRange.to < data.serverDate.slice(0, 4) + '-01-01') warns.push(`Your newest voucher is dated ${data.voucherRange.to}. Reports open on the fiscal year that has data (${data.defaultFY}); choose another year from the fiscal-year box.`);
+  }
+  return (
+    <Page title="System Status" sub="What is in the database right now." actions={<button className="btn alt" onClick={reload}>Refresh</button>}>
+      <Err>{error}</Err><Loading on={loading && !data} />
+      {warns.map((w) => <div key={w} className="err">{w}</div>)}
+      {data && <>
+        <Card title="Records per table"><Table rows={data.tables.map((t) => ({ ...t, id: t.name }))} cols={[{ key: 'name', label: 'Table' }, { key: 'count', label: 'Rows', num: true, render: (r) => (r.count === null ? 'MISSING' : r.count.toLocaleString('en-IN')) }]} /></Card>
+        <Card title="Vouchers by fiscal year"><Table rows={Object.entries(data.fyCounts).map(([fy, c]) => ({ id: fy, fy, c }))} empty="No vouchers." cols={[{ key: 'fy', label: 'Fiscal year' }, { key: 'c', label: 'Vouchers', num: true, render: (r) => r.c.toLocaleString('en-IN') }]} />
+          <p style={{ color: 'var(--mute)' }}>Oldest voucher: {data.voucherRange.from || '—'} · Newest voucher: {data.voucherRange.to || '—'} · Default year: {data.defaultFY} · Server date: {data.serverDate}</p></Card>
+        <Card title="Voucher status"><Table rows={data.statuses.map((s) => ({ ...s, id: s.status }))} cols={[{ key: 'status', label: 'Status' }, { key: 'count', label: 'Vouchers', num: true, render: (r) => r.count.toLocaleString('en-IN') }]} /></Card>
+      </>}
+    </Page>
+  );
+}

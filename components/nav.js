@@ -22,5 +22,5 @@ export const NAV = [
     ['period-locking', 'Period Locking'], ['year-end', 'Year-End Closing'],
   ] },
   { group: 'Extras', items: [['saved-filters', 'Saved Filters'], ['scheduled-reports', 'Scheduled Reports'], ['batch-import', 'Batch Import']] },
-  { group: 'Administration', admin: true, items: [['users', 'Users'], ['activity-logs', 'Activity Logs']] },
+  { group: 'Administration', admin: true, items: [['users', 'Users'], ['activity-logs', 'Activity Logs'], ['status', 'System Status']] },
 ];
