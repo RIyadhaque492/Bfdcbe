@@ -4,6 +4,7 @@
 //   npm run db:import -- path/to/bfdc_new_db.sql --dry      (parse only, no database)
 import fs from 'node:fs';
 import { parseDump, coerce, SKIP_TABLES } from './mysql-dump.mjs';
+import { isLegacy, convertLegacy } from './legacy-convert.mjs';
 try { process.loadEnvFile('.env.local'); } catch {}
 
 const file = process.argv[2];
@@ -19,6 +20,17 @@ for (const st of parseDump(sql)) {
   for (const r of st.rows) t.rows.push(coerce(st.table, st.cols, r));
 }
 console.log('Parsed:', Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.rows.length])));
+if (isLegacy(tables)) {
+  console.log('\nOLD database structure detected (voucher_entry / collection_entry). Converting to the new structure…');
+  const { tables: conv, report } = convertLegacy(tables);
+  for (const k of Object.keys(tables)) delete tables[k];
+  Object.assign(tables, conv);
+  console.log('Converted:', Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.rows.length])));
+  if (Object.keys(report.skipped).length) console.log('Skipped rows:', report.skipped);
+  if (report.unknownAccounts.size) console.log('Account names used in vouchers but missing from the account heads:', [...report.unknownAccounts].slice(0, 10));
+  if (report.unbalanced.length) console.log(`Vouchers where Debit differs from Credit in the source: ${report.unbalanced.length}`, report.unbalanced.slice(0, 8));
+  report.notes.forEach((n) => console.log('Note:', n));
+}
 if (dry) process.exit(0);
 
 const { default: pg } = await import('pg');

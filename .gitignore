@@ -5,6 +5,3 @@ node_modules
 *.sql
 !db/schema.sql
 .vercel
-
-jwt.txt
-*.zip

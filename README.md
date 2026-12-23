@@ -79,4 +79,4 @@ db/schema.sql   PostgreSQL schema      scripts/  migrate / import-dump / set-pas
    * `vouchers` is 0 → the import has not been done: `npm run db:import -- yourdump.sql --truncate`.
 2. The Dashboard and reports open on the **fiscal year that has data**. If your newest voucher is older than today, pick the right year in the fiscal-year box (the box shows how many vouchers each year has).
 3. `Voucher Searching` shows vouchers of every year.
-4. The importer reads the **new** database structure (`vouchers`, `voucher_entries`). An export of the old structure (`voucher_entry`, `daily_data`, `daily_opening_balance`) is an older copy of the same data and is not needed — daily balances are calculated automatically.
+4. The importer reads **both** structures. A dump with `vouchers` / `voucher_entries` loads directly. A dump of the OLD structure (`voucher_entry`, `collection_entry`, `daily_data` …) is detected and converted automatically (the JSON debit/credit lines become rows). Run `npm run db:import -- file.sql --dry` first: it prints what it found and what it will import.
